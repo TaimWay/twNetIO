@@ -141,8 +141,10 @@ build: $(TARGET)
 
 build.debug: build
 
+build.release: clean
+build.release: CFLAGS := $(filter-out -O0 -g,$(CFLAGS)) -O3 -DNDEBUG
 build.release:
-	@$(MAKE) build CFLAGS="$(filter-out -O0 -g,$(CFLAGS)) -O3 -DNDEBUG"
+	@$(MAKE) build CFLAGS='$(CFLAGS)'
 	@printf "$(GREEN)[BUILD] $(PROJECT) v$(VERSION) release library built successfully.$(NC)\n"
 
 $(DLLTARGET): $(SOURCES)
