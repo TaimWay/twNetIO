@@ -1,0 +1,28 @@
+{
+    "name": "twNetIO",
+    "namespace": "tw",
+    "version": "0.1.0",
+    "description": "A lightweight C network I/O library wrapping libcurl for simplified synchronous HTTP/HTTPS requests.",
+    "author": "TaimWay <report@aplt-cnt.com>",
+    "license": "AGPL-3.0",
+    "language": "C",
+    "standard": "C99",
+    "dependencies": {
+        "libcurl": ">=7.68.0"
+    },
+    "build": {
+        "system": "cmake",
+        "min_version": "3.12"
+    },
+    "repository": {
+        "type": "git",
+        "url": ""
+    },
+    "keywords": [
+        "http",
+        "https",
+        "networking",
+        "libcurl",
+        "synchronous"
+    ]
+}

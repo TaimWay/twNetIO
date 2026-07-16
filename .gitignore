@@ -1,0 +1,49 @@
+# Build outputs
+build/
+target/
+out/
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.dll
+*.dylib
+*.exe
+*.dSYM/
+*.suo
+
+# IDE
+.vs/
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Generated docs
+doc/html/
+doc/latex/
+doc/xml/
+
+# Coverage
+*.gcda
+*.gcno
+*.gcov
+*.lcov
+coverage/
+
+# Dependencies
+curl/
+vcpkg_installed/
+
+# Packages
+*.tar.gz
+*.zip
+
+# Environment
+.env
+.env.*
+Files/
