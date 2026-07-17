@@ -210,8 +210,19 @@ check:
 	@$(CC) $(CFLAGS) -fsyntax-only $(SOURCES) $(INCDIR)/*.h 2>&1
 	@printf "$(GREEN)[CHECK] Syntax check passed.$(NC)\n"
 
-install: build.dll
-	@printf "$(CYAN)[INSTALL] Installing $(PROJECT) ...$(NC)\n"
+install: build
+	@printf "$(CYAN)[INSTALL] Installing $(PROJECT) (static) ...$(NC)\n"
+	@printf "  Prefix:  $(INSTALL_PREFIX)\n"
+	@printf "  Include: $(INSTALL_INCDIR)\n"
+	@printf "  Lib:     $(INSTALL_LIBDIR)\n"
+	@mkdir -p "$(INSTALL_INCDIR)" "$(INSTALL_LIBDIR)" 2>/dev/null || true
+	@cp "$(INCDIR)/netio.h" "$(INSTALL_INCDIR)/"
+	@cp "$(TARGET)" "$(INSTALL_LIBDIR)/"
+	@printf "$(GREEN)[INSTALL] Done.$(NC)\n"
+	@printf "  $(GREEN)Now: #include <netio.h>  &  gcc -std=c99 ... -ltwnetio -lcurl$(NC)\n"
+
+install-dll: build.dll
+	@printf "$(CYAN)[INSTALL-DLL] Installing $(PROJECT) (shared) ...$(NC)\n"
 	@printf "  Prefix:  $(INSTALL_PREFIX)\n"
 	@printf "  Include: $(INSTALL_INCDIR)\n"
 	@printf "  Lib:     $(INSTALL_LIBDIR)\n"
@@ -223,20 +234,19 @@ install: build.dll
 		cp "$(DLLTARGET)" /mingw64/bin/ 2>/dev/null || true; \
 		printf "  $(YELLOW)DLL also copied to /mingw64/bin/ (in PATH)$(NC)\n"; \
 	fi
-	@# VCPKG: copy runtime deps alongside DLL if they exist
 	@if [ -n "$(VCPKG_ROOT)" ] && [ -f "$(VCPKG_ROOT)/installed/x64-windows/bin/libcurl.dll" ]; then \
 		cp "$(VCPKG_ROOT)/installed/x64-windows/bin/libcurl.dll" "$(INSTALL_PREFIX)/bin/" 2>/dev/null || true; \
 		cp "$(VCPKG_ROOT)/installed/x64-windows/bin/z.dll" "$(INSTALL_PREFIX)/bin/" 2>/dev/null || true; \
 		printf "  $(YELLOW)Runtime deps also copied: libcurl.dll z.dll$(NC)\n"; \
 	fi
-	@printf "$(GREEN)[INSTALL] Done.$(NC)\n"
+	@printf "$(GREEN)[INSTALL-DLL] Done.$(NC)\n"
 	@printf "  $(GREEN)Now: #include <netio.h>  &  gcc -std=c99 ... -ltwnetio$(NC)\n"
 
 uninstall:
 	@printf "$(CYAN)[UNINSTALL] Removing ...$(NC)\n"
 	@rm -f "$(INSTALL_INCDIR)/netio.h" 2>/dev/null || true
-	@rm -f "$(INSTALL_LIBDIR)/libtwnetio.dll.a" 2>/dev/null || true
 	@rm -f "$(INSTALL_LIBDIR)/libtwnetio.a" 2>/dev/null || true
+	@rm -f "$(INSTALL_LIBDIR)/libtwnetio.dll.a" 2>/dev/null || true
 	@rm -f "$(INSTALL_PREFIX)/bin/twnetio.dll" 2>/dev/null || true
 	@printf "$(GREEN)[UNINSTALL] Done.$(NC)\n"
 
@@ -250,14 +260,16 @@ help:
 	@printf "$(GREEN)========================================$(NC)\n"
 	@printf "\n"
 	@printf "$(CYAN)Quick:$(NC)\n"
-	@printf "  $(YELLOW)make build.dll$(NC)            Build shared library (DLL/SO)\n"
-	@printf "  $(YELLOW)make install$(NC)             Install to system path (needs build.dll first)\n"
+	@printf "  $(YELLOW)make build$(NC)                 Build static library (.a) — no DLL needed\n"
+	@printf "  $(YELLOW)make install$(NC)             Install static library to system path\n"
 	@printf "  $(YELLOW)make uninstall$(NC)           Remove from system path\n"
 	@printf "\n"
 	@printf "$(CYAN)Build:$(NC)\n"
 	@printf "  $(YELLOW)make build$(NC)                 Build static library (.a)\n"
 	@printf "  $(YELLOW)make build.debug$(NC)            Same as 'make build'\n"
 	@printf "  $(YELLOW)make build.release$(NC)          Build with -O3 optimisation\n"
+	@printf "  $(YELLOW)make build.dll$(NC)            Build shared library (DLL)\n"
+	@printf "  $(YELLOW)make install-dll$(NC)          Install shared library (DLL) to system path\n"
 	@printf "\n"
 	@printf "$(CYAN)Development:$(NC)\n"
 	@printf "  $(YELLOW)make check$(NC)                  Fast syntax/type check (no full build)\n"

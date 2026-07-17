@@ -43,8 +43,8 @@ A lightweight C networking library that wraps libcurl into a clean, safe, synchr
 # Install libcurl (once)
 pacman -S mingw-w64-x86_64-curl
 
-# Build the shared library and install to your MinGW sysroot (once)
-make build.dll && make install
+# Build the static library and install to your MinGW sysroot (once)
+make build && make install
 ```
 
 Write `myapp.c`:
@@ -70,10 +70,13 @@ int main(void)
 Compile & run:
 
 ```sh
-gcc -std=c99 myapp.c -ltwnetio -o myapp && ./myapp
+gcc -std=c99 myapp.c -ltwnetio -lcurl -o myapp && ./myapp
 ```
 
-After `make install`, `-ltwnetio` works from any directory — just like `-lm` or `-lcurl`.
+After `make install`, `-ltwnetio` works from any directory — no DLL needed, the library is linked directly into your binary (static).
+Standard MinGW also pulls in Windows socket/crypto deps automatically; if not, add `-lws2_32 -lwldap32 -lcrypt32`.
+
+> For a shared library (DLL) instead, use `make build.dll && make install-dll`. The DLL approach avoids re-linking curl into every binary but requires `twnetio.dll` at runtime.
 
 ---
 
@@ -96,8 +99,8 @@ Targets follow the CPS standard:
 
 | Target | Description |
 |--------|-------------|
+| `make build` | Build static library (`libtwnetio.a`) — **default for system install** |
 | `make build.dll` | Build shared library (`twnetio.dll` / `libtwnetio.so`) + import lib |
-| `make build` | Build static library (`libtwnetio.a`) |
 | `make build.debug` | Alias for `make build` |
 | `make build.release` | Release build with `-O3 -DNDEBUG` |
 | `make check` | Fast syntax/type check (no linking) |
@@ -105,17 +108,19 @@ Targets follow the CPS standard:
 | `make tests` | Build and run cmocka test suite |
 | `make examples name=<name>` | Build and run an example from `examples/` |
 | `make clean` | Remove `target/` build directory |
-| `make install` | Install DLL + header + import lib to system paths |
+| `make install` | Install **static** library + header to system paths |
+| `make install-dll` | Install **shared** library (DLL) + header to system paths |
 | `make uninstall` | Remove installed files |
 | `make` / `make help` | Print help (default target) |
 
 ### Install & Uninstall
 
-`make install` auto-detects your compiler prefix and installs there:
+`make install` auto-detects your compiler prefix and installs the **static** library:
 
-- **Header**: `<prefix>/<target>/include/twNetIO/netio.h`
-- **Import lib**: `<prefix>/lib/libtwtwnetio.dll.a`
-- **DLL**: `<prefix>/bin/twnetio.dll`
+- **Header**: `<prefix>/<target>/include/netio.h`
+- **Static lib**: `<prefix>/<target>/lib/libtwnetio.a`
+
+For the shared library (DLL), use `make install-dll`:
 
 Override the prefix if needed:
 
@@ -145,23 +150,23 @@ CMake produces a static library and also generates `netio.pc` for `pkg-config`.
 
 ### Linking User Code
 
-After install, link with `-ltwnetio`:
+After install, link with `-ltwnetio -lcurl`:
 
 ```sh
-gcc -std=c99 myapp.c -ltwnetio -o myapp
+gcc -std=c99 myapp.c -ltwnetio -lcurl -o myapp
 ```
 
 Without system install, link manually:
 
 ```sh
-# Shared
-gcc -std=c99 -I include myapp.c target/lib/libtwtwnetio.dll.a -o myapp
-
-# Static
+# Static (recommended — no runtime DLL dependency)
 gcc -std=c99 -I include myapp.c target/lib/libtwnetio.a -lcurl -o myapp
+
+# Shared (DLL)
+gcc -std=c99 -I include myapp.c target/lib/libtwnetio.dll.a -o myapp
 ```
 
-Add `-lws2_32 -lwldap32 -lcrypt32` on Windows if using a static curl.
+Add `-lws2_32 -lwldap32 -lcrypt32` on Windows if those are not pulled in automatically.
 
 ---
 
